@@ -18,18 +18,16 @@ import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
 import java.util.Properties;
 
-import javax.servlet.ServletContext;
+import jakarta.servlet.ServletContext;
 
-import org.junit.After;
-import org.junit.Before;
-import org.junit.Rule;
-import org.junit.Test;
-import org.junit.rules.ExpectedException;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.MockedConstruction;
 import org.mockito.MockedStatic;
-import org.mockito.junit.MockitoJUnitRunner;
+import org.mockito.junit.jupiter.MockitoExtension;
 import org.openbravo.base.exception.OBException;
 import org.openbravo.base.session.OBPropertiesProvider;
 import org.openbravo.base.weld.test.WeldBaseTest;
@@ -54,19 +52,13 @@ import com.etendoerp.integration.powerbi.data.BiDataDestination;
  *
  * @see CallPythonScript
  */
-@RunWith(MockitoJUnitRunner.class)
+@ExtendWith(MockitoExtension.class)
 public class CallPythonScriptTest extends WeldBaseTest {
 
   private static final String DEFAULT_TEST_PATH = "/test/path";
   private static final String RESOURCE_PATH = "path/to/something/";
   private static final String NORMAL_URL = "normal-url";
 
-  /**
-   * Rule for handling expected exceptions in tests.
-   * Configures the expected exception type and message for validation during test execution.
-   */
-  @Rule
-  public ExpectedException thrown = ExpectedException.none();
 
   @Mock private ProcessBundle processBundle;
   @Mock private ProcessLogger processLogger;
@@ -100,14 +92,13 @@ public class CallPythonScriptTest extends WeldBaseTest {
   private Method checkNullMethod;
   private Method getBiConnectionMethod;
 
-
   /**
    * Sets up the test environment before each test execution.
    * Initialize mocks, reflected methods, and basic test configurations.
    *
    * @throws Exception if setup fails
    */
-  @Before
+  @BeforeEach
   public void setUp() throws Exception {
     callPythonScript = spy(new CallPythonScript());
 
@@ -285,12 +276,14 @@ public class CallPythonScriptTest extends WeldBaseTest {
    *
    * @throws Exception if the test execution fails in an unexpected way
    */
-  @Test(expected = OBException.class)
+  @Test
   public void testDoExecuteWithNoWebhook() throws Exception {
-    obMessageUtilsStatic.when(() -> OBMessageUtils.messageBD("ETPBIC_NullWebhookError"))
-        .thenReturn("Webhook not found error");
+    assertThrows(OBException.class, () -> {
+      obMessageUtilsStatic.when(() -> OBMessageUtils.messageBD("ETPBIC_NullWebhookError"))
+          .thenReturn("Webhook not found error");
 
-    callPythonScript.doExecute(processBundle);
+      callPythonScript.doExecute(processBundle);
+    });
   }
 
   /**
@@ -301,12 +294,14 @@ public class CallPythonScriptTest extends WeldBaseTest {
    *
    * @throws Exception if the test execution fails in an unexpected way
    */
-  @Test(expected = OBException.class)
+  @Test
   public void testDoExecuteWithNoDataDestinations() throws Exception {
-    obMessageUtilsStatic.when(() -> OBMessageUtils.messageBD("ETPBIC_NoDataDestinations"))
-        .thenReturn("No data destinations found");
+    assertThrows(OBException.class, () -> {
+      obMessageUtilsStatic.when(() -> OBMessageUtils.messageBD("ETPBIC_NoDataDestinations"))
+          .thenReturn("No data destinations found");
 
-    callPythonScript.doExecute(processBundle);
+      callPythonScript.doExecute(processBundle);
+    });
   }
 
   /**
@@ -458,7 +453,7 @@ public class CallPythonScriptTest extends WeldBaseTest {
   /**
    * Cleans up resources and closes static mocks after each test.
    */
-  @After
+  @AfterEach
   public void tearDown() {
     if (obContextStatic != null) {
       obContextStatic.close();
