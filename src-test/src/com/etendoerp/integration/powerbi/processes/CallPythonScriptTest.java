@@ -7,6 +7,7 @@ import static org.junit.Assert.fail;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.lenient;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.mockConstruction;
 import static org.mockito.Mockito.mockStatic;
@@ -155,33 +156,36 @@ public class CallPythonScriptTest extends WeldBaseTest {
    * Configures basic mock objects and their behavior for the test environment.
    * Sets up core system components including process bundle, context, organization,
    * and servlet context with their expected default behaviors.
+   * The stubbings are lenient: the tests of the private helpers do not use them, and
+   * MockitoExtension fails a test that leaves a stubbing unused.
    */
   private void setupBasicMocks() {
-    when(processBundle.getLogger()).thenReturn(processLogger);
+    lenient().when(processBundle.getLogger()).thenReturn(processLogger);
 
     obContextStatic.when(OBContext::getOBContext).thenReturn(obContext);
-    when(obContext.getCurrentOrganization()).thenReturn(organization);
-    when(organization.getId()).thenReturn("testOrgId");
-    when(obContext.getCurrentClient()).thenReturn(client);
-    when(client.getId()).thenReturn("testClientId");
+    lenient().when(obContext.getCurrentOrganization()).thenReturn(organization);
+    lenient().when(organization.getId()).thenReturn("testOrgId");
+    lenient().when(obContext.getCurrentClient()).thenReturn(client);
+    lenient().when(client.getId()).thenReturn("testClientId");
 
     dalContextListenerStatic.when(DalContextListener::getServletContext).thenReturn(servletContext);
-    when(servletContext.getRealPath(anyString())).thenReturn(DEFAULT_TEST_PATH);
+    lenient().when(servletContext.getRealPath(anyString())).thenReturn(DEFAULT_TEST_PATH);
   }
 
   /**
    * Configures database criteria and data-related mock objects.
    * Sets up the behavior of database queries and connections required for testing,
    * including BiConnection criteria and expected query results.
+   * The stubbings are lenient for the same reason as in {@link #setupBasicMocks()}.
    */
   private void setupCriteriaAndDataMocks() {
     obDalStatic.when(OBDal::getInstance).thenReturn(obDal);
 
-    when(obDal.createCriteria(BiConnection.class)).thenReturn(biConnectionCriteria);
+    lenient().when(obDal.createCriteria(BiConnection.class)).thenReturn(biConnectionCriteria);
 
-    when(biConnectionCriteria.add(any())).thenReturn(biConnectionCriteria);
-    when(biConnectionCriteria.setMaxResults(1)).thenReturn(biConnectionCriteria);
-    when(biConnectionCriteria.uniqueResult()).thenReturn(biConnection);
+    lenient().when(biConnectionCriteria.add(any())).thenReturn(biConnectionCriteria);
+    lenient().when(biConnectionCriteria.setMaxResults(1)).thenReturn(biConnectionCriteria);
+    lenient().when(biConnectionCriteria.uniqueResult()).thenReturn(biConnection);
   }
 
   /**
